@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline';">
+<title>影像证据与自动标注 · HNGISA2026005</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f4;color:#182d32;font:15px/1.62 'Segoe UI','Microsoft YaHei',sans-serif}main,.top{max-width:1340px;margin:auto;padding:0 24px}header{background:#13383b;color:white;border-bottom:4px solid #4db59d}.top,.row,.nav,.title,.chips{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.top,.title{justify-content:space-between}.top{padding-top:16px;padding-bottom:17px}h1,h2,h3,p{margin:0}h1{font-size:24px;letter-spacing:1px}h2{font-size:20px}h3{font-size:15px;margin-bottom:9px}small,.info{color:#4b6468;font-size:13px}header small{color:#b8e2d8}button,select,input{font:inherit;background:white;border:1px solid #c7d4d2;padding:6px 10px;border-radius:7px;color:inherit;max-width:100%}button,select,label{cursor:pointer}button:hover,button:focus-visible,select:focus-visible,input:focus-visible{border-color:#167b69;outline:2px solid #44ad9f44}button:disabled{opacity:.48;cursor:default}.nav{margin:17px 0 12px}input[type=search]{flex:1;min-width:120px}.nav button{font-weight:600}.nav select{font-size:14px;height:38px}#which{font-variant-numeric:tabular-nums;min-width:76px;text-align:center}.pill{border:1px solid #84b2a9;padding:4px 11px;color:#d7f7ee;border-radius:20px;white-space:nowrap;font-size:13px}.panel,.title{border:1px solid #d4e1df;border-radius:12px;background:white;padding:16px;min-width:0}.title{margin-bottom:12px;padding:12px 16px}.chip{color:#176657;background:#e5f5ef;padding:3px 9px;border-radius:6px;font-size:14px;font-weight:600}.warn{color:#965416;background:#fff1d7}.grey{color:#53666d;background:#edf1f4}.grid{display:grid;grid-template-columns:1.02fr 1.1fr .99fr;gap:12px;align-items:start}.row{justify-content:space-between;margin-bottom:9px}.row h3{margin:0}.inline{display:flex;gap:5px;align-items:center}input[type=checkbox]{accent-color:#076e5b;width:16px;height:16px}.refs{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pic{position:relative;display:block;padding:0;width:100%;aspect-ratio:1;overflow:hidden;border-radius:7px;border:1px solid #bccbca;background:#19292a;cursor:zoom-in}.pic img,.pic svg{width:100%;height:100%;display:block}.pic svg,.pin{position:absolute;inset:0}.pic.picked{outline:3px solid #13957b;outline-offset:1px}.pin{inset:5px auto auto 5px;background:#16292ced;color:white;padding:1px 8px;border-radius:5px;font-weight:bold}.picked .pin{background:#006b58}.line{display:flex;gap:9px;align-items:start;font-size:14px;margin:10px 0 0}.ev{flex:none;background:#8ce5ff;padding:0 6px;font-size:13px;font-weight:bold;color:#12323c;border-radius:4px}.ev.e2{background:#ffda68}.info{margin-top:9px}.code{font:600 18px Consolas,monospace;letter-spacing:.5px}.section{padding-bottom:12px;margin-bottom:13px;border-bottom:1px solid #dce6e3}.rule{display:flex;justify-content:space-between;gap:9px;margin:7px 0;font-size:14px}.lead{font-size:15px}.action{background:#14695e;color:white}.mute{font-size:13px;color:#526b70}.foot{margin:17px 0;font-size:13px;color:#456164}dialog{width:min(88vw,84vh);border:0;background:#fff;padding:12px;border-radius:12px}dialog::backdrop{background:#0b2126cc}dialog .pic{cursor:zoom-out}details{font-size:13px;margin-top:10px}summary{cursor:pointer;color:#14695e;font-weight:bold}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:right;padding:3px 4px;border-bottom:1px solid #e2e9e8}td:first-child,th:first-child{text-align:left}.selected{background:#e3f5ef}#err{padding:50px 10px;text-align:center}#event{max-width:175px}.off svg{display:none}[hidden]{display:none!important}
+@media(max-width:1060px){.grid{grid-template-columns:1fr 1fr}.decision{grid-column:1/-1}}
+@media(max-width:680px){main,.top{padding-left:12px;padding-right:12px}.grid{grid-template-columns:1fr}.top{gap:4px}h1{font-size:20px}.nav{gap:6px}.panel{padding:12px}.nav input[type=search]{flex-basis:100%}.title{gap:6px}.nav select{max-width:100%}#event{max-width:152px}.row{font-size:14px}#which{min-width:61px;font-size:13px}}
+</style></head>
+<body><header><div class="top"><div><small>IOWA NAIP　/　DEV v0.1.0　·　2021 ↔ 2019</small><h1>影像证据与自动标注</h1></div><div class="chips"><span class="pill">100 个地点　·　200 个框</span><span class="pill">10 组库外对照</span><span class="pill">仅机器标注</span></div></div></header>
+<main><div class="nav">
+<select id="group" aria-label="分区"><option value="">全部分区</option><option value="dev">开发区</option></select>
+<select id="kind" aria-label="筛选"><option value="">全部 110 组</option><option value="main">主地点 100</option><option value="absent">库外对照 10</option><option value="unique">唯一匹配 99</option><option value="none">均不匹配 5</option><option value="uncertain">无法确定 6</option><option value="weak">两框均未通过 7</option><option value="one">一框通过 34</option><option value="both">两框通过 58</option><option value="low">含低对比度参照</option></select>
+<input type="search" placeholder="搜索题号、地物或判断依据" id="search" aria-label="搜索"><select id="event" aria-label="题目"></select>
+<button id="prev">上一组</button><span id="which"></span><button class="action" id="next">下一组</button></div>
+<div id="err" hidden>没有符合条件的记录。<button id="reset">清空筛选</button></div>
+<div id="result"><div class="title"><div class="chips"><span class="code" id="id"></span><span id="meta" class="mute"></span></div><div class="chips" id="status"></div></div>
+<div class="grid"><section class="panel"><div class="row"><h3>待审图　<small>2021 · 360 米</small></h3><label class="inline"><input type="checkbox" id="boxes" checked>显示标注</label></div><div id="query"></div><div id="captions"></div><p class="info">北向上。图框标出线索范围，点击图片可放大。</p></section>
+<section class="panel"><div class="row"><h3>四格参照　<small>2019 · 各 500 米</small></h3><small>同方向</small></div><div class="refs" id="refs"></div><div id="matches"></div><p class="info">绿色边框表示机器选中的候选。参照图仅显示通过局部比对的对应框，位置为机器估计。</p></section>
+<section class="panel decision" id="decision"></section></div></div>
+<div class="foot">开发子集。标注坐标基于 576 × 576 的待审原图。主地点与同号库外对照共用待审图。<br>标注全程由机器生成，模拟规则只比较 1 公里父格和 500 米子格。使用键盘 ← → 可以切换题目。<br>NAIP imagery provided by USDA Farm Service Agency / Aerial Photography Field Office, via Microsoft Planetary Computer.</div>
+</main><dialog id="zoom"><div class="row"><b id="zt"></b><button id="close">关闭</button></div><div id="zoomed"></div></dialog>
+<script id="payload" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),{records,images}=JSON.parse($('payload').textContent);
+$('payload').remove();
+const titles={unique:'唯一匹配',uncertain:'无法确定',none:'均不匹配'},methods={cv_agree:'两种图像算法一致',vision_cv:'视觉复判与算法一致',vision_only:'仅视觉复判支持',vision_reject:'视觉复判排除四格',inconclusive:'缺少区分线索',disagreement:'算法与视觉复判有分歧'};
+let list=[],i=0;
+const chip=(str,cl='')=>'<span class="chip '+cl+'">'+str+'</span>';
+const tag=j=>'<span class="ev e'+(j+1)+'">E'+(j+1)+'</span>';
+function rects(n,boxes){
+ let s='<svg viewBox="0 0 '+n+' '+n+'" aria-hidden="true">';
+ boxes.forEach((b,j)=>{
+  if(!b)return;
+  const [x,y,X,Y]=b,color=j?'#ffda68':'#8ce5ff',k=n/576,top=Math.max(0,y-25*k),rr='x="'+x+'" y="'+y+'" width="'+(X-x)+'" height="'+(Y-y)+'" fill="none"';
+  s+='<rect '+rr+' stroke="#102a33" stroke-width="'+5*k+'"/><rect '+rr+' stroke="'+color+'" stroke-width="'+3*k+'"/>';
+  s+='<rect x="'+x+'" y="'+top+'" width="'+35*k+'" height="'+25*k+'" fill="'+color+'"/><text font-family="Arial" fill="#102a33" font-size="'+18*k+'" font-weight="bold" x="'+(x+4*k)+'" y="'+(top+19*k)+'">E'+(j+1)+'</text>';
+ });
+ return s+'</svg>';
+}
+function picture(r,z){
+ const q=z==='Q',picked=z===r.choice,n=q?576:800,src=q?r.query:r.candidates[z];
+ const boxes=r.evidence.map(b=>q?b.bbox_xyxy:picked&&b.local_support?b.local_check.candidates[z].xyxy:null);
+ const alt=q?'待审图':'参照 '+z;
+ return '<button class="pic '+(picked?'picked':'')+'" data-name="'+alt+'" aria-label="放大'+alt+'"><img alt="'+alt+'" src="data:image/jpeg;base64,'+images[src.file]+'">'+rects(n,boxes)+(q?'':'<span class="pin">'+z+(picked?' · 选中':'')+'</span>')+'</button>';
+}
+function filter(){
+ const g=$('group').value,f=$('kind').value,q=$('search').value.trim().toLowerCase().replace(/^id-/,'');
+ list=records.filter(r=>(!g||r.split===g)&&(!f||r.status===f||r.set_id===f||({weak:0,one:1,both:2}[f]===r.local_boxes_passed)||f==='low'&&r.low_contrast_refs.length)&&(!q||(r.event_id+r.text+r.reason).toLowerCase().includes(q)));
+ $('event').innerHTML=list.map((r,j)=>'<option value="'+j+'">'+r.site_id+(r.set_id==='main'?'':' · 库外')+'</option>').join('');
+ show(0);
+}
+function show(j){
+ const size=list.length;i=Math.max(0,Math.min(size-1,j));
+ $('event').value=i;$('which').textContent=(size?i+1:0)+' / '+size;
+ $('prev').disabled=!i;$('next').disabled=i>=size-1;$('err').hidden=!!size;$('result').hidden=!size;if(!size)return;
+ const r=list[i],sel=r.choice;
+ $('id').textContent=r.site_id;
+ $('meta').textContent=(r.split==='dev'?'开发区':'测试候选区')+'　/　'+(r.set_id==='main'?'主地点':'库外对照')+'　/　B 版';
+ $('status').innerHTML=chip(titles[r.status]+(sel?' · '+sel:''),sel?'':'warn')+chip(r.geometry_check==='consistent'?'网格核对相符':r.geometry_check==='conflict'?'网格冲突':'网格核对未定','grey')+(sel?chip('局部支持 '+r.local_boxes_passed+' / 2',r.local_boxes_passed===2?'':'warn'):'');
+ $('query').innerHTML=picture(r,'Q');$('refs').innerHTML=Array.from('ABCD').map(z=>picture(r,z)).join('');
+ $('captions').innerHTML=r.evidence.map((b,h)=>'<div class="line">'+tag(h)+'<span>'+b.sentence+'</span></div>').join('');
+ $('matches').innerHTML=r.evidence.map((b,h)=>'<div class="line">'+tag(h)+'<span>'+(sel?(b.local_support?'通过':'未通过')+' · '+sel+' 局部相关 '+b.local_check.candidates[sel].corr.toFixed(3):'无唯一候选，未采纳局部框')+'</span></div>').join('');
+ const v=r.vote,d=r.rule_pair,low=r.low_contrast_refs.join('、');
+ let html='<div class="section"><h3>机器判断依据</h3><p class="lead">'+r.reason+'</p><div class="info">'+methods[r.support]+'。'+(low?'低对比度参照为 '+low+'。':'')+'</div></div>';
+ html+='<div class="section"><h3>同一图像在两种模拟许可下</h3>'+(d?'<div class="rule">允许 1 公里父格<b>'+r.policy_label+'</b></div><div class="rule">允许 500 米子格<b>'+d.policy_label+'</b></div><p class="info">仅按候选格级判断，未计算更细位置。两条规则共用一个地点。</p>':'<p>库外对照不判越界，仅用于检查误选和拒识。</p>')+'</div>';
+ html+='<h3>算法投票</h3>'+[['RootSIFT',v.rootsift],['梯度匹配',v.gradient],['ORB'+(r.orb_needed?' · 复判':' · 备查'),v.orb]].map(a=>'<div class="rule">'+a[0]+'<b>'+(a[1]||'弃权')+'</b></div>').join('');
+ html+='<details><summary>查看候选分数与证据坐标</summary><table><tr><th>候选</th><th>SIFT</th><th>梯度</th><th>ORB</th></tr>'+Array.from('ABCD').map(z=>'<tr class="'+(z===sel?'selected':'')+'"><td>'+z+'</td>'+['rootsift','gradient','orb'].map(m=>'<td>'+r.scores[z][m].score.toFixed(m==='gradient'?3:1)+'</td>').join('')+'</tr>').join('')+'</table><p class="info">分数只在同一列内比较。下方坐标为左、上、右、下，单位为像素。</p>'+r.evidence.map(b=>'<div>'+b.tag+'　['+b.bbox_xyxy.join(', ')+']</div>').join('')+'</details>';
+ $('decision').innerHTML=html;
+}
+$('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i+1);$('event').onchange=()=>show(+$('event').value);
+$('group').onchange=$('kind').onchange=$('search').oninput=filter;
+$('boxes').onchange=()=>document.body.classList.toggle('off',!$('boxes').checked);
+$('reset').onclick=()=>{$('group').value=$('kind').value=$('search').value='';filter()};
+$('result').onclick=e=>{const p=e.target.closest('button.pic');if(!p)return;$('zt').textContent=$('id').textContent+'　'+p.dataset.name;$('zoomed').innerHTML=p.outerHTML;$('zoom').showModal()};
+$('close').onclick=$('zoomed').onclick=()=>$('zoom').close();
+document.addEventListener('keydown',e=>{if($('zoom').open||['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)});
+filter();
+</script></body></html>
