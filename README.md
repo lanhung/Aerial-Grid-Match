@@ -1,10 +1,27 @@
 # Aerial Grid Match
 
-**航片网格定位与证据标注** · Iowa NAIP · 2019 ↔ 2021 · v0.1.0
+**航片网格定位与证据标注** · Iowa NAIP · 2019 ↔ 2021 · v0.2.0
 
 Given a 2021 aerial photograph and four 2019 reference images, which reference best explains the road junctions, stream bends or field edges in the photograph? Aerial Grid Match provides a pixel-based baseline, localized evidence checks and a viewer for the machine-annotated development dataset.
 
 The development set has **100 sites, 110 lineups, 540 JPEGs and 200 proposed evidence regions**. Ten queries reappear with a different set of four candidates that excludes the matching location. It contains no human gold labels. A separate evaluation split, explicit coordinates and model weights are excluded.
+
+## Development experiment · v0.2.0
+
+[Data and results on Zenodo](https://doi.org/10.5281/zenodo.25481990) · [Experiment guide](experiment/README.md) · [Data credits](PROVENANCE.md)
+
+The new experiment uses 80 of the 100 public development sites. A spatial block containing 16 sites was set aside for validation and 64 sites were used to calibrate thresholds. Nine additional lineups omit the true reference and reuse existing queries.
+
+| Method | Correct selections out of 16 | Wrong selections | Unresolved | False matches on 2 absent lineups |
+|---|---:|---:|---:|---:|
+| Full-image gradient matching | 15 | 0 | 1 | 0 |
+| Single-window matching | 14 | 0 | 2 | 1 |
+| Whole-board Qwen2.5-VL choice | 4 | 12 | 0 | 2 |
+| Visual and language fusion | 14 | 0 | 2 | 0 |
+
+Adding the model did not improve the number of correct selections over full-image gradient matching on this block. Results describe location matching within the development set. The experiment did not measure real-world disclosure errors or human review performance.
+
+The original image-only workflow remains available below.
 
 ## Quick start
 
@@ -16,7 +33,7 @@ python tools/verify.py ../aerial-grid-match-dev-v0.1.0.zip --viewer viewer.html
 
 Open `viewer.html` locally. Search by ID or Chinese caption, filter lineups, toggle the two evidence regions, or click a photograph to enlarge it. The HTML embeds the JPEGs and can be large.
 
-The data archive is versioned separately from the code. Its expected SHA-256 digest is `bb578018c19f182d9857f87ffad740bea6dd6b5f8ec96bc5be4bdcd5412037b2`. The verifier checks the digest, per-member hashes, the link between inputs and labels, text spans and COCO coordinates. A dataset DOI will be added here after registration.
+The data archive is versioned separately from the code. Its expected SHA-256 digest is `bb578018c19f182d9857f87ffad740bea6dd6b5f8ec96bc5be4bdcd5412037b2`. The verifier checks the digest, per-member hashes, the link between inputs and labels, text spans and COCO coordinates. The [original dataset DOI](https://doi.org/10.5281/zenodo.25481991) identifies the exact ZIP used here.
 
 ## Run the matching baseline
 
@@ -54,6 +71,6 @@ These are workflow counts. The final proposals reuse visual assessments. No inde
 
 ## 中文说明
 
-输入清单位于数据包的 `inputs.jsonl`，含待审图、四张参照和两句中文描述。按 event_id 关联机器标注。重复查询与配对版本按 site_id 分组，不能跨训练与评估分区。标注框采用左上原点，右下边界不含。COCO 文件使用左、上、宽、高。算法仅比较图像像素。机器复判和局部框复算使用了既有记录。
+输入清单位于数据包的 `inputs.jsonl`，含待审图、四张参照和两句中文描述。按 event_id 关联机器标注。重复查询与配对版本按 site_id 分组，不能跨训练与评估分区。标注框采用左上原点，右下边界不含。COCO 文件使用左、上、宽、高。原有匹配基线仅比较图像像素。机器复判和局部框复算使用了既有记录。
 
-本版仅提供开发数据的核验、匹配、证据检查与浏览流程。没有运行 Qwen 推理，没有进行双人独立标注。请勿将证据不足或库外拒识解释为没有位置泄露风险。
+v0.2.0 新增本地 Qwen2.5-VL 推理、对照实验、证据复算和单件审查工具。标注和复核均由机器执行。[实验说明与运行步骤](experiment/README.md)包括已知局限。请勿将证据不足或库外拒识解释为没有位置泄露风险。

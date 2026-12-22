@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>航片审查与复算</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f2f5f5;color:#132d3c;font:15px/1.55 "Microsoft YaHei",sans-serif}main,header>div{max-width:1330px;margin:auto;padding:16px 24px}header{background:#102c39;color:white;border-top:5px solid #24a78b}h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:1px}h2{font-size:16px;margin-bottom:9px}header p{color:#bbd4d9}strong{color:#006a60}nav,.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}nav{padding:12px 0}button,input,select{color:#173846;background:white;font:inherit;padding:7px 10px;border:1px solid #cad6d9;border-radius:6px}input{max-width:203px}button{cursor:pointer}button:hover,button:focus{border-color:#007565;color:#006357}.right{margin-left:auto}.grid{display:grid;grid-template-columns:1fr 1.12fr .95fr;gap:12px}.refs{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}.card,article{padding:14px;background:white;border:1px solid #d7e1e4;border-radius:10px;min-width:0}article{padding:7px;cursor:zoom-in}.picture{position:relative;aspect-ratio:1}img{width:100%;display:block}svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ok{outline:2px solid #008274}.pill{background:#e1f4ee;color:#005952;padding:3px 10px;border-radius:5px;font-weight:700}.warn{background:#fff0d6;color:#8c4a00}.note{font-size:13px;color:#526975;margin-top:9px}.key{padding:12px 15px;background:#e5efef;border-radius:8px}.caption{margin:8px 0;font-size:16px}.mark{border-left:4px solid #069cbd;padding-left:9px;margin:10px 0}.mark.two{border-color:#c68300}small{color:#607580}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px;text-align:right;border-bottom:1px solid #dce3e6}th{font-weight:500;color:#537180}td:first-child,th:first-child{text-align:left}.line{margin-top:14px}.hide{display:none}dialog{border:0;padding:8px;max-width:95vw;width:min(740px,88vh);border-radius:6px}dialog::backdrop{background:#112632bf}dialog img{width:100%}#result{font-size:18px}.nums{font-variant-numeric:tabular-nums}label{cursor:pointer}footer{margin-top:16px}code{overflow-wrap:anywhere}@media(max-width:990px){.grid{grid-template-columns:1fr 1fr}.panel{grid-column:1/-1}}@media(max-width:660px){.grid{grid-template-columns:1fr}.right{margin:0}main{padding:12px}h1{font-size:21px}}</style>
+<header><div class="row"><div><h1>航片位置审查</h1><p id="subtitle">开发区机器复算　/　AGM-SIM-2.0</p></div><div class="right" id="head"></div></div></header>
+<main><div class="key" id="notice"></div><nav id="filters">
+<select id="filter"><option value="all">全部任务</option><option value="validation">验证区块</option><option value="calibration">校准区块</option><option value="absent">库外对照</option><option value="review">定位未决</option><option value="weak">窗口佐证不足</option><option value="repeat">复算窗口有变化</option><option value="fallback">有替代窗口</option><option value="unstable">整图换序不一致</option></select>
+<input id="search" placeholder="查编号或说明"><button id="prev">← 上一组</button><b id="count"></b><button id="next">下一组 →</button><label class="right"><input id="truth" type="checkbox"> 显示评分参照</label></nav>
+<div class="row line" style="margin-bottom:12px"><code id="id"></code><b id="split"></b><label><input type="checkbox" id="boxes" checked> 机器窗口</label><label id="oldlab"><input type="checkbox" id="old"> 初标框</label><select class="right" id="permit"><option value="SIM-P1">SIM-P1　允许至 1 公里</option><option value="SIM-S1">SIM-S1　允许至 500 米</option><option value="missing">规则缺失</option></select></div>
+<section class="grid" id="content"><div class="card"><h2>待审影像　<small>北向上　360 米见方</small></h2><div id="q"></div><div class="caption" id="cap"></div><div id="clues"></div></div>
+<div class="card"><h2>四格参照　<small>每格 500 米　点击放大</small></h2><div class="refs" id="refs"></div><p class="note" id="legend"></p></div>
+<div class="card panel"><div class="row"><span class="pill" id="result"></span></div><p class="line" id="policy"></p><p class="note" id="flags"></p><table class="line nums"><thead><tr><th>候选</th><th>融合分</th><th>正序 Δ</th><th>倒序 Δ</th></tr></thead><tbody id="scores"></tbody></table><div class="note">Δ 为同一候选“是”与“否”的对数概率差。融合分还包括整景和两处局部的梯度相关。</div><p class="line" id="base"></p><p id="key" class="line pill"></p><p id="quality" class="note"></p></div></section>
+<div id="empty" class="card hide">没有符合条件的任务，请调整筛选。</div>
+<footer class="note">彩色实线是本轮模型或角点窗口，白色虚线是前一批机器初标。框选仅供核查，未做人工验证。许可演示只比较网格粒度，无法判定真实业务授权。左右方向键可以切题。</footer></main>
+<dialog id="zoom"><button id="close">关闭</button><div id="big"></div></dialog>
+<script>
+const store=/*STORE*/null;
+const $=id=>document.getElementById(id),rows=store.rows, demo=!!store.summary;
+let view=rows,pos=0;const digits=n=>Number(n).toFixed(3),val=k=>k==='?'?'未决':k==='X'?'拒识':k;
+function picture(i,marks,n,title){
+ const a=document.createElement('article'),p=document.createElement('div');p.className='picture';
+ const im=new Image();im.src='data:image/jpeg;base64,'+store.images[i];im.alt=title;p.append(im);
+ const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg');s.setAttribute('viewBox','0 0 '+n+' '+n);
+ for(const [b,c,dash] of marks){let r=document.createElementNS(ns,'rect');for(let [k,v] of Object.entries({x:b[0],y:b[1],width:b[2]-b[0],height:b[3]-b[1],fill:'none',stroke:c,'stroke-width':n/120,'stroke-dasharray':dash?'9 6':'none'}))r.setAttribute(k,v);s.append(r)}
+ p.append(s);a.append(p);a.onclick=()=>{$('big').replaceChildren(p.cloneNode(true));$('zoom').showModal()};return a
+}
+if(demo){const v=store.summary.metrics.validation.fusion;$('head').textContent='80 个地点　89 组任务　'+v.main+' 个验证地点';$('notice').textContent='验证区块正确定位 '+v.correct+' / '+v.main+'，未决 '+v.review+'。此处为未加证据拦截的开发试验，未开展正式独立盲测。'}
+else{$('subtitle').textContent='本地单件审查　/　模拟规则';$('filters').style.display='none';$('oldlab').style.display='none';$('notice').textContent='本机分析，未接入真实授权系统。选择适用的许可，核查原图与说明。';$('permit').value=rows[0].rule||'missing'}
+function draw(){
+ $('count').textContent=view.length?(pos+1)+' / '+view.length:'0 / 0';$('content').classList.toggle('hide',!view.length);$('empty').classList.toggle('hide',!!view.length);
+ if(!view.length)return;
+ const r=view[pos],d=r.output,ct=r.baselines||{},key=$('permit').value,rule=d.simulation[key]||{status:'REVIEW'},colors=['#04daff','#ffbe28'],on=$('boxes').checked;
+ $('id').textContent=r.event_id;$('split').textContent=demo?((r.fold==='calibration'?'校准区':'验证区')+($('truth').checked&&r.set_id==='absent'?'　库外对照':'')):'新输入';
+ $('cap').textContent=d.caption;
+ const marks=[];$('clues').replaceChildren();
+ r.clues.forEach((c,j)=>{if(on)marks.push([c.xyxy,colors[j]]);if($('old').checked&&c.previous_bbox)marks.push([c.previous_bbox,'white',true]);let el=document.createElement('div');el.className='mark'+(j?' two':'');el.textContent=(j+1)+'　'+c.original_sentence;let sub=document.createElement('div');sub.className='note';sub.textContent=(c.source==='corner-fallback'?'角点替代窗口':'模型建议窗口')+' ['+c.xyxy.join(', ')+']'+(c.machine_iou!==undefined?'　初标重叠度 '+c.machine_iou:'');el.append(sub);$('clues').append(el)});
+ $('q').replaceChildren(picture(r.pictures[0],marks,576,'待审图'));
+ $('refs').replaceChildren();$('scores').replaceChildren();
+ for(let [i,k] of [...'ABCD'].entries()){
+ const chosen=k===d.choice;let rect=chosen&&on?d.reference_box_candidates.map((a,n)=>[a.ref_box,colors[n]]):[];
+ let el=picture(r.pictures[i+1],rect,800,'候选 '+k);el.append(document.createTextNode(k+(chosen?'　定位候选':'')));if(chosen)el.className='ok';$('refs').append(el);
+ let tr=document.createElement('tr');for(let v of [k,digits(d.scores[k]),digits(d.forward[k]),digits(d.reverse[k])]){let cell=document.createElement('td');cell.textContent=v;tr.append(cell)}$('scores').append(tr)}
+ $('legend').textContent='估计候选范围　'+d.candidates.join('、')+'。首位与次位相差 '+digits(d.margin)+'。参照窗口为配准估计。';
+ $('result').textContent=({ALERT:'模拟越界告警',WITHIN_GRID:'符合模拟网格许可',REVIEW:'保留未决，需复核'})[rule.status];$('result').className='pill'+(rule.status==='WITHIN_GRID'?'':' warn');
+ $('policy').textContent='图像定位 '+val(d.choice)+'。'+(rule.status==='REVIEW'?'未形成可采信的许可结论。':'估计至 500 米网格，允许至 '+rule.allowed_m+' 米。');
+ $('flags').textContent=[...d.flags,...(d.quality_flags||[])].map(k=>({no_agreement:'不同算法未形成一致定位',weak_box_support:'局部佐证不足',text_unpaired:'说明须提供两句',coordinate_text:'含疑似坐标文字',small_margin:'候选差距过小',weak_score:'匹配分不足',order_conflict:'换序存在冲突'})[k]).join('，')+(key==='missing'?' 规则缺失。':'');
+ $('base').textContent=(demo?'':'坐标文本标志 '+(ct.explicit_coordinate_in_text?'发现':'未见')+'。')+'整图模型 '+val(ct.whole)+'　单窗口 '+val(ct.single)+(ct.whole_rotated?'　轮换合并 '+val(ct.whole_rotated):'')+(r.whole_order?'。四次整图结果映回原候选后为 '+r.whole_order.join('、'):'');
+ $('key').hidden=!(demo&&$('truth').checked);$('key').textContent='评分参照　'+(r.truth==='X'?'目标在库外':r.truth);
+ $('quality').textContent='证据尚待核验。'+(r.clues.some(x=>x.source==='corner-fallback')?'存在角点替代，位置可能与句意不符。':'框选位置与原句关联尚待独立验证。')+(r.extra?' 额外算法合议 '+(r.extra.agreed||'未决')+'，局部佐证通过 '+r.extra.support.filter(Boolean).length+' / 2。'+(r.extra.repeat_equal===false?'重复运行时窗口发生变化。':''):'')+' 不可据此自动放行。';
+}
+function refresh(){const f=$('filter').value,q=$('search').value.trim().toLowerCase();view=rows.filter(r=>(r.event_id+' '+r.output.caption).toLowerCase().includes(q)&&(f==='all'||r.fold===f||r.set_id===f||f==='review'&&r.output.choice==='?'||f==='weak'&&r.extra?.support.includes(false)||f==='repeat'&&r.extra?.repeat_equal===false||f==='fallback'&&r.clues.some(c=>c.source==='corner-fallback')||f==='unstable'&&new Set(r.whole_order).size>1));pos=0;draw()}
+function move(n){if(view.length){pos=(pos+n+view.length)%view.length;draw()}}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('search').oninput=refresh;$('filter').onchange=refresh;for(let k of ['permit','truth','boxes','old'])$(k).onchange=draw;
+$('close').onclick=()=>$('zoom').close();document.onkeydown=e=>{if($('zoom').open||['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)};draw()
+</script></html>

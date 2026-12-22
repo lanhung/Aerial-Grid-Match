@@ -1,0 +1,3 @@
+/experiment/scripts/** -text
+/experiment/runtime/fetch.py -text
+/experiment/*.cmd text eol=crlf
