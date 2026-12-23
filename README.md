@@ -1,16 +1,26 @@
 # Aerial Grid Match
 
-**航片网格定位与证据标注** · Iowa NAIP · 2019 ↔ 2021 · v0.2.0
+**航片网格定位与证据标注** · Iowa NAIP · 2019 ↔ 2021 · v0.3.0
 
 Given a 2021 aerial photograph and four 2019 reference images, which reference best explains the road junctions, stream bends or field edges in the photograph? Aerial Grid Match provides a pixel-based baseline, localized evidence checks and a viewer for the machine-annotated development dataset.
 
 The development set has **100 sites, 110 lineups, 540 JPEGs and 200 proposed evidence regions**. Ten queries reappear with a different set of four candidates that excludes the matching location. It contains no human gold labels. A separate evaluation split, explicit coordinates and model weights are excluded.
 
+## Native BF16 and multiscale matching · v0.3.0
+
+[Run or replay the matcher](matcher/README.md) · [Development data and results](https://doi.org/10.5281/zenodo.25481990) · [Previous code](https://github.com/lanhung/Aerial-Grid-Match/tree/v0.2.0)
+
+The new matcher uses Qwen2.5-VL for named points and boxes, then checks image alignment at multiple scales. It selected the correct cell in 75 of 80 development lineups and deferred on five. It made no selections on nine reused queries with the match removed. The earlier native BF16 prototype selected 72 of 80 correctly. Development results informed the choice of method.
+
+The new [guide](matcher/README.md) covers offline replay of 19 comparisons, optional image-based verification and a local GPU command that produces an annotated HTML report. The [v0.2.0 experiment](experiment/README.md) below uses a different inference setup.
+
+v0.3.0 新增多尺度定位、证据框和定位点核对、三种基线与消融实验。可在无显卡环境复算开发集结果，也可用本地显卡处理新样例。[中文运行说明](matcher/README.md#中文运行说明)
+
 ## Development experiment · v0.2.0
 
 [Data and results on Zenodo](https://doi.org/10.5281/zenodo.25481990) · [Experiment guide](experiment/README.md) · [Data credits](PROVENANCE.md)
 
-The new experiment uses 80 of the 100 public development sites. A spatial block containing 16 sites was set aside for validation and 64 sites were used to calibrate thresholds. Nine additional lineups omit the true reference and reuse existing queries.
+The v0.2.0 experiment uses 80 of the 100 public development sites. A spatial block containing 16 sites was set aside for validation and 64 sites were used to calibrate thresholds. Nine additional lineups omit the true reference and reuse existing queries.
 
 | Method | Correct selections out of 16 | Wrong selections | Unresolved | False matches on 2 absent lineups |
 |---|---:|---:|---:|---:|
